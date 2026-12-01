@@ -225,7 +225,39 @@ function Grid2Layout:OnModuleDisable()
 end
 
 --{{{ Event handlers
+local HeaderRosterEvents = {"PARTY_MEMBERS_CHANGED", "UNIT_NAME_UPDATE", "UNIT_PET"}
+
+-- 3.3.5: in combat the client blocks every child operation of the secure header
+-- (configureChildren: Hide/SetPoint/SetAttribute/Show), so a roster event during a
+-- fight only spams "action blocked" and assigns nothing; resume the events after it
+function Grid2Layout:SetHeaderEvents(enabled)
+	for type, headers in pairs(self.groups) do
+		for i = 1, self.indexes[type] or 0 do
+			local header = headers[i]
+			if header and header.initialConfigFunction then
+				local isPet = (type == "raidpet" or type == "partypet")
+				for _, event in ipairs(HeaderRosterEvents) do
+					if event ~= "UNIT_PET" or isPet then
+						if enabled then
+							header:RegisterEvent(event)
+						else
+							header:UnregisterEvent(event)
+						end
+					end
+				end
+			end
+		end
+	end
+end
+
 function Grid2Layout:PLAYER_REGEN_ENABLED()
+	self:SetHeaderEvents(true)
+	if self.suspendedRoster then
+		if self.suspendedRoster ~= ((GetNumRaidMembers() or 0) + (GetNumPartyMembers() or 0)) then
+			self.reloadLayoutQueued = true
+		end
+		self.suspendedRoster = nil
+	end
 	if self.reloadLayoutQueued then
 		return self:ReloadLayout()
 	end
@@ -239,6 +271,8 @@ end
 
 -- cancel dragging of a detached group if combat starts
 function Grid2Layout:PLAYER_REGEN_DISABLED()
+	self.suspendedRoster = (GetNumRaidMembers() or 0) + (GetNumPartyMembers() or 0)
+	self:SetHeaderEvents(false)
 	local header = self.movingHeader
 	if header == self.frame then
 		return self:StopMoveFrame()
@@ -421,19 +455,30 @@ end
 -- http://forums.wowace.com/showpost.php?p=307503&postcount=3163
 -- (3.3.5 backport: full pet grid pre-spawned out of combat, as in bcc 2.9.31;
 -- a pet button created by the client mid-combat taints, so we eat the load lag.)
-local function ForceFramesCreation(header)
+
+local function ForceFramesCreation(header, type)
 	local startingIndex = header:GetAttribute("startingIndex")
 	local maxColumns = header:GetAttribute("maxColumns") or 1
 	local unitsPerColumn = header:GetAttribute("unitsPerColumn") or 5
 	local maxFrames = maxColumns * unitsPerColumn
 	local count = header.FrameCount
 	if not count or count < maxFrames then
-		header:Show()
-		header:SetAttribute("startingIndex", 1 - maxFrames)
-		header:SetAttribute("startingIndex", startingIndex)
-		header.FrameCount = maxFrames
-		-- bcc backport: hide again, the header is shown for real later by LoadLayout
+		if InCombatLockdown() then
+			Grid2Layout.reloadLayoutQueued = true
+			return
+		end
+		local update = (type == "raidpet" or type == "partypet")
+			and (SecureGroupPetHeader_Update or SecureGroupHeader_Update) or SecureGroupHeader_Update
+		-- 3.3.5: on a shown header every SetAttribute re-enters
+		-- SecureGroup*Header_Update, so the child pre-spawn would recurse per button
+		Grid2Frame:DeferFrameUpdates()
 		header:Hide()
+		header:SetAttribute("startingIndex", 1 - maxFrames)
+		if update then update(header) end
+		header:SetAttribute("startingIndex", startingIndex)
+		if update then update(header) end
+		header.FrameCount = header:GetAttribute("child" .. maxFrames) and maxFrames or nil
+		Grid2Frame:FlushFrameUpdates()
 	end
 end
 
@@ -482,7 +527,7 @@ function Grid2Layout:LoadLayout(layoutName)
 			SetAllAttributes(layoutGroup, p, l, true)
 			self:SetHeaderProperties(layoutGroup, i, l, type)
 			self:SetupDetachedHeader(layoutGroup)
-			ForceFramesCreation(layoutGroup)
+			ForceFramesCreation(layoutGroup, type)
 			-- note: groupHorizontal can be false, so no 'and/or' shortcut here
 			local groupHorizontal = layoutGroup.isDetached and layoutGroup.groupHorizontal
 			if groupHorizontal == nil then
