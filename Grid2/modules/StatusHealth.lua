@@ -88,6 +88,7 @@ do
 		wipe(health_cache)
 	end
 	local function HealthChangedEvent(unit)
+		if not unit then return end
 		--	if strlen(unit)<8 then  -- Ignore Pets
 		local h = UnitHealthOriginal(unit)
 		if h == health_cache[unit] then
@@ -321,6 +322,7 @@ local feign_cache = {}
 FeignDeath.GetColor = Grid2.statusLibrary.GetColor
 
 local function FeignDeathUpdateEvent(unit)
+	if not unit then return end
 	local feign = UnitIsFeignDeath(unit)
 	if feign ~= feign_cache[unit] then
 		feign_cache[unit] = feign
@@ -546,6 +548,7 @@ do
 end
 
 local function DeathUpdateUnit(unit, noUpdate)
+	if not unit then return end
 	local new = UnitIsDeadOrGhost(unit) and (UnitIsGhost(unit) and textGhost or textDeath) or false
 	if new ~= dead_cache[unit] then
 		dead_cache[unit] = new

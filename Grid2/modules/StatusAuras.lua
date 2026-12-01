@@ -469,7 +469,7 @@ do
 	local myUnits = {player = true, pet = true, vehicle = true}
 	function AuraFrame_OnEvent(_, _, unit)
 		local frames = Grid2:GetUnitFrames(unit)
-		if not next(frames) then return end
+		if not frames or not next(frames) then return end
 
 		-- scan Debuffs and debuff Types
 		local i = 1
@@ -574,7 +574,7 @@ local next = next
 local indicators = {}
 function AuraFrame_OnEventNew(_, _, u)
 	local frames = Grid2:GetUnitFrames(u)
-	if not next(frames) then return end
+	if not frames or not next(frames) then return end
 	-- Scan Debuffs, Debuff Types, Debuff Groups
 	local i = 1
 	local nam, _, tex, cnt, typ, dur, exp, cas = UnitDebuff(u, i)

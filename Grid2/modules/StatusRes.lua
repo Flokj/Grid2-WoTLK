@@ -102,6 +102,7 @@ end
 --Fired when someone actually sees the accept resurrection box.
 function Resurrection:ResComm_Ressed(event, name)
 	local unit = Grid2:GetUnitByFullName(name)
+	if not unit then return end
 	res_cache[unit] = 0
 	self:UpdateIndicators(unit)
 end
