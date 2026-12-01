@@ -44,6 +44,7 @@
 <Script file="modules\statuses\StatusHealAbsorbs.lua"/>
 <Script file="modules\statuses\StatusMana.lua"/>
 <Script file="modules\statuses\StatusMisc.lua"/>
+<Script file="modules\statuses\StatusName.lua"/>
 <Script file="modules\statuses\StatusRaidDebuffs.lua"/>
 <Script file="modules\statuses\StatusRaidIcon.lua"/>
 <Script file="modules\statuses\StatusRange.lua"/>

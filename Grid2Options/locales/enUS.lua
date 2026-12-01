@@ -1109,3 +1109,7 @@ L["Vertical"] = true
 L["No detached groups in the current layout."] = true
 L["Detach groups in the Layout Settings section, or per header in the layouts editor, then refresh this list."] = true
 L["Rebuild the list of detached groups."] = true
+L["Display Pet's Owner"] = true
+L["Display the pet's owner name instead of the pet name."] = true
+L["Display Vehicle's Owner"] = true
+L["Display the vehicle's owner name instead of the vehicle name."] = true

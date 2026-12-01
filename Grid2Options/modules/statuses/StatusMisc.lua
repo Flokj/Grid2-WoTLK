@@ -2,7 +2,6 @@
 local Grid2Options = Grid2Options
 local L = Grid2Options.L
 
-Grid2Options:RegisterStatusOptions("name", "hidden")
 Grid2Options:RegisterStatusOptions("afk", "misc", nil, {titleIcon = "Interface\\ICONS\\Spell_nature_sleep"})
 Grid2Options:RegisterStatusOptions("voice", "misc", nil, {titleIcon = "Interface\\COMMON\\VOICECHAT-SPEAKER"})
 Grid2Options:RegisterStatusOptions("offline", "misc", nil, {titleIcon = "Interface\\CharacterFrame\\Disconnect-Icon", titleIconCoords = {0.3, 0.7, 0.2, 0.8}})
