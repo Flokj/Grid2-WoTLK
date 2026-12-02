@@ -18,6 +18,7 @@ end
 --{{{ Class for group headers
 
 local NUM_HEADERS = 0
+local HeaderRosterEvents = {"PARTY_MEMBERS_CHANGED", "UNIT_NAME_UPDATE", "UNIT_PET"}
 local SecureHeaderTemplates = {
 	party = "SecurePartyHeaderTemplate",
 	partypet = "SecurePartyPetHeaderTemplate",
@@ -41,6 +42,16 @@ local GridLayoutHeaderClass = {
 			frame[name] = func
 		end
 		frame:Reset()
+		-- a header created during a fight must not update either: every child action
+		-- of a Grid2-owned secure header is blocked in combat anyway
+		if InCombatLockdown() and frame.initialConfigFunction then
+			local isPet = (type == "raidpet" or type == "partypet")
+			for _, event in ipairs(HeaderRosterEvents) do
+				if event ~= "UNIT_PET" or isPet then
+					frame:UnregisterEvent(event)
+				end
+			end
+		end
 		frame:SetOrientation()
 		return frame
 	end
@@ -225,7 +236,6 @@ function Grid2Layout:OnModuleDisable()
 end
 
 --{{{ Event handlers
-local HeaderRosterEvents = {"PARTY_MEMBERS_CHANGED", "UNIT_NAME_UPDATE", "UNIT_PET"}
 
 -- 3.3.5: in combat the client blocks every child operation of the secure header
 -- (configureChildren: Hide/SetPoint/SetAttribute/Show), so a roster event during a
