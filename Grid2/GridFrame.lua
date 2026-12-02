@@ -218,6 +218,8 @@ function Grid2Frame:OnModuleEnable()
 	self:RegisterEvent("UNIT_ENTERED_VEHICLE")
 	self:RegisterEvent("UNIT_EXITED_VEHICLE")
 	self:RegisterMessage("Grid_UnitUpdate")
+	self:RegisterMessage("Grid_RosterUpdated", "QueueUnitResync")
+	self:RegisterMessage("Grid_GroupTypeChanged", "QueueUnitResync")
 	self:UpdateBlink()
 	self:UpdateBackdrop()
 	self:UpdateFrameUnits()
@@ -229,6 +231,21 @@ function Grid2Frame:OnModuleDisable()
 	self:UnregisterEvent("UNIT_ENTERED_VEHICLE")
 	self:UnregisterEvent("UNIT_EXITED_VEHICLE")
 	self:UnregisterMessage("Grid_UnitUpdate")
+	self:UnregisterMessage("Grid_RosterUpdated")
+	self:UnregisterMessage("Grid_GroupTypeChanged")
+	if self.resyncTimer then
+		Grid2:CancelTimer(self.resyncTimer)
+		self.resyncTimer = nil
+	end
+end
+
+function Grid2Frame:QueueUnitResync()
+	if not self.resyncTimer then
+		self.resyncTimer = Grid2:ScheduleTimer(function()
+			Grid2Frame.resyncTimer = nil
+			Grid2Frame:UpdateFrameUnits()
+		end, 0.2)
+	end
 end
 
 function Grid2Frame:OnModuleUpdate()

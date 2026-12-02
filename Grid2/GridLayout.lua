@@ -83,6 +83,10 @@ function GridLayoutHeaderClass.prototype:Reset()
 	-- visible header triggers a full secure re-layout).
 	self:Hide()
 	if self.initialConfigFunction then
+		for _, uframe in ipairs(self) do
+			if uframe.unit == nil then break end
+			uframe:SetAttribute("unit", nil)
+		end
 		self:SetLayoutAttribute("sortMethod", "NAME")
 		for _, attr in ipairs(HeaderAttributes) do
 			self:SetLayoutAttribute(attr, nil)
@@ -566,6 +570,7 @@ function Grid2Layout:UpdateDisplay()
 	self:UpdateColor()
 	self:CheckVisibility()
 	self:UpdateSize()
+	Grid2Frame:QueueUnitResync()
 end
 
 -- bcc parity (RunThrottled in 2.9.33): defer the size recalc so that Blizzard
