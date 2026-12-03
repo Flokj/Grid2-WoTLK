@@ -82,6 +82,7 @@ function GridFrameEvents:OnAttributeChanged(name, value)
 			if self.unit ~= unit then
 				Grid2Frame:Debug("updated", self:GetName(), name, value, unit)
 				self.unit = unit
+				if InCombatLockdown() then Grid2Frame:DeferFrameUpdates() end
 				self:UpdateIndicators()
 				Grid2:SetFrameUnit(self, unit)
 			end

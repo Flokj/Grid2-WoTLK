@@ -286,7 +286,6 @@ end
 -- cancel dragging of a detached group if combat starts
 function Grid2Layout:PLAYER_REGEN_DISABLED()
 	self.suspendedRoster = (GetNumRaidMembers() or 0) + (GetNumPartyMembers() or 0)
-	self:SetHeaderEvents(false)
 	local header = self.movingHeader
 	if header == self.frame then
 		return self:StopMoveFrame()
