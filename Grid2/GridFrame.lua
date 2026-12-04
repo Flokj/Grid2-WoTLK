@@ -82,7 +82,6 @@ function GridFrameEvents:OnAttributeChanged(name, value)
 			if self.unit ~= unit then
 				Grid2Frame:Debug("updated", self:GetName(), name, value, unit)
 				self.unit = unit
-				if InCombatLockdown() then Grid2Frame:DeferFrameUpdates() end
 				self:UpdateIndicators()
 				Grid2:SetFrameUnit(self, unit)
 			end
@@ -169,15 +168,6 @@ end
 function GridFramePrototype:UpdateIndicators()
 	local unit = self.unit
 	if unit then
-		if Grid2Frame.deferUpdates then
-			local frames = Grid2Frame.deferredFrames
-			if not frames then
-				frames = {}
-				Grid2Frame.deferredFrames = frames
-			end
-			frames[self] = true
-			return
-		end
 		for _, indicator in Grid2:IterateIndicators() do
 			indicator:Update(self, unit)
 		end
@@ -219,8 +209,6 @@ function Grid2Frame:OnModuleEnable()
 	self:RegisterEvent("UNIT_ENTERED_VEHICLE")
 	self:RegisterEvent("UNIT_EXITED_VEHICLE")
 	self:RegisterMessage("Grid_UnitUpdate")
-	self:RegisterMessage("Grid_RosterUpdated", "QueueUnitResync")
-	self:RegisterMessage("Grid_GroupTypeChanged", "QueueUnitResync")
 	self:UpdateBlink()
 	self:UpdateBackdrop()
 	self:UpdateFrameUnits()
@@ -232,21 +220,6 @@ function Grid2Frame:OnModuleDisable()
 	self:UnregisterEvent("UNIT_ENTERED_VEHICLE")
 	self:UnregisterEvent("UNIT_EXITED_VEHICLE")
 	self:UnregisterMessage("Grid_UnitUpdate")
-	self:UnregisterMessage("Grid_RosterUpdated")
-	self:UnregisterMessage("Grid_GroupTypeChanged")
-	if self.resyncTimer then
-		Grid2:CancelTimer(self.resyncTimer)
-		self.resyncTimer = nil
-	end
-end
-
-function Grid2Frame:QueueUnitResync()
-	if not self.resyncTimer then
-		self.resyncTimer = Grid2:ScheduleTimer(function()
-			Grid2Frame.resyncTimer = nil
-			Grid2Frame:UpdateFrameUnits()
-		end, 0.2)
-	end
 end
 
 function Grid2Frame:OnModuleUpdate()
@@ -268,31 +241,6 @@ end
 function Grid2Frame:UpdateIndicators()
 	for _, frame in next, self.registeredFrames do
 		frame:UpdateIndicators()
-	end
-end
-
--- 3.3.5: secure header child creation re-enters SecureGroup*Header_Update once per
--- button and re-sets unit on every child, so every child would run a full indicator
--- update per pass. Queue them during ForceFramesCreation and run each frame once after.
-function Grid2Frame:DeferFrameUpdates()
-	if not self.deferUpdates then
-		self.deferUpdates = true
-		self.deferTimer = Grid2:ScheduleTimer(function() Grid2Frame:FlushFrameUpdates() end, 1)
-	end
-end
-
-function Grid2Frame:FlushFrameUpdates()
-	self.deferUpdates = nil
-	if self.deferTimer then
-		Grid2:CancelTimer(self.deferTimer)
-		self.deferTimer = nil
-	end
-	local frames = self.deferredFrames
-	self.deferredFrames = nil
-	if frames then
-		for frame in next, frames do
-			frame:UpdateIndicators()
-		end
 	end
 end
 

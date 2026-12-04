@@ -1,6 +1,5 @@
 local Grid2 = Grid2
 local Range = Grid2.statusPrototype:new("range")
-Range.IsActive = Grid2.statusLibrary.IsActive
 
 local UnitIsUnit, UnitInRange = UnitIsUnit, UnitInRange
 local UnitIsFriend, UnitIsDeadOrGhost = UnitIsFriend, UnitIsDeadOrGhost
@@ -117,7 +116,16 @@ function Range:UpdateDB()
 end
 
 function Range:GetPercent(unit)
-	return cache[unit] or self.defaultAlpha
+	local value = cache[unit]
+	if value == nil then
+		value = UnitIsInRange(unit) and 1 or false
+		cache[unit] = value
+	end
+	return value or self.defaultAlpha
+end
+
+function Range:IsActive(unit)
+	return not cache[unit]
 end
 
 function Range:GetRanges()
