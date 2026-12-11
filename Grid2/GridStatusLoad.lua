@@ -289,7 +289,7 @@ do
 					status:UpdateAllUnits()
 				end
 				if cool and expire < newExpire then
-					newExpire = coolExpireTimer
+					newExpire = expire
 				end
 			end
 		end

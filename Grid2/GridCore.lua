@@ -269,7 +269,7 @@ do
 					menuTable = {{text = L["Select Layout"], notCheckable = true, isTitle = true}}
 				end
 				for name, layout in pairs(Grid2Layout.layoutSettings) do
-					if layout.meta[partyType] and name ~= "None" then
+					if layout.meta and layout.meta[partyType] and name ~= "None" then
 						local option = menuTable[index]
 						if not option then
 							option = {func = SetLayout, checked = function() return name == layoutName end}

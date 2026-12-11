@@ -432,7 +432,7 @@ local function MakeDetachedGroupsOptions()
 				name = L["Horizontal Position"],
 				desc = L["Adjust the horizontal position of this group."],
 				order = order * 10 + 1,
-				width = 1.2,
+				width = "1.2",
 				softMin = -2048,
 				softMax = 2048,
 				step = 1,
@@ -444,7 +444,7 @@ local function MakeDetachedGroupsOptions()
 				name = L["Vertical Position"],
 				desc = L["Adjust the vertical position of this group."],
 				order = order * 10 + 2,
-				width = 1.2,
+				width = "1.2",
 				softMin = -2048,
 				softMax = 2048,
 				step = 1,
@@ -456,7 +456,7 @@ local function MakeDetachedGroupsOptions()
 				name = L["Anchor"],
 				desc = L["Sets where this group is anchored on the screen."],
 				order = order * 10 + 3,
-				width = 0.9,
+				width = "0.9",
 				get = function() return EnsureProfileTables().anchors[key] or "" end,
 				set = function(_, v)
 					EnsureProfileTables().anchors[key] = v ~= "" and v or nil
@@ -469,7 +469,7 @@ local function MakeDetachedGroupsOptions()
 				name = L["Group Anchor"],
 				desc = L["Sets where the units of this group are anchored inside the group frame."],
 				order = order * 10 + 4,
-				width = 0.9,
+				width = "0.9",
 				get = function() return EnsureProfileTables().groupAnchors[key] or "" end,
 				set = function(_, v)
 					EnsureProfileTables().groupAnchors[key] = v ~= "" and v or nil
@@ -482,7 +482,7 @@ local function MakeDetachedGroupsOptions()
 				name = L["Groups Orientation"],
 				desc = L["Switch between horzontal/vertical groups."],
 				order = order * 10 + 5,
-				width = 0.6,
+				width = "0.6",
 				get = function()
 					local v = EnsureProfileTables().groupHorizontals[key]
 					if v == nil then return "" end

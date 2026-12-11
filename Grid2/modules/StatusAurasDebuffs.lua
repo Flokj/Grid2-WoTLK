@@ -278,7 +278,7 @@ do
 		end
 		local status = Grid2.statusPrototype:new(baseKey)
 		status.OnUpdate = status_Update
-		return Grid2.CreateStatusAura(status, basekey, dbx, 'debuff', statusTypes)
+		return Grid2.CreateStatusAura(status, baseKey, dbx, 'debuff', statusTypes)
 	end
 end
 

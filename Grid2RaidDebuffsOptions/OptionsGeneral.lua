@@ -55,7 +55,7 @@ do
 			debuffTypeColor = {
 				type = "toggle",
 				order = 3,
-				width = 1,
+				width = "1",
 				name = L["Use debuff Type color"],
 				desc = L["Use the debuff Type color first. The specified color will be applied only if the debuff has no type."],
 				get = function(info)
@@ -73,7 +73,7 @@ do
 			icons = {
 				type = "toggle",
 				order = 4,
-				width = 1,
+				width = "1",
 				name = L["multiple icons support"],
 				desc = L["Enable multiple icons support for icons indicators."],
 				get = function(info)

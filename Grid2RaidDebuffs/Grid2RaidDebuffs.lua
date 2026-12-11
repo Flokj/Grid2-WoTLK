@@ -88,6 +88,7 @@ Grid2.raidDebuffsLoaded = spells_order
 -- roster units (3.3.5: Grid2.roster_guids does not exist, roster_units maps guid->unit)
 local roster_units = Grid2.roster_units
 local function unit_in_roster(unit)
+	if not unit then return false end
 	local guid = UnitGUID(unit)
 	return guid and roster_units[guid] ~= nil
 end
@@ -273,7 +274,8 @@ end
 function GSRD:RegisterNewDebuff(spellId, caster, te, co, ty, du, ex, isBoss)
 	-- 3.3.5: spellId is nil (UnitDebuff has no spellID) — nothing to key on.
 	if not spellId then return end
-	if (not isBoss) and (caster and Grid2:IsGUIDInRaid(UnitGUID(caster))) then return end
+	local casterGUID = caster and caster ~= "" and UnitGUID(caster)
+	if (not isBoss) and casterGUID and Grid2:IsGUIDInRaid(casterGUID) then return end
 	if not auto_debuffs then
 		self:RegisterEncounter()
 	end

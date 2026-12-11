@@ -165,7 +165,12 @@ local function Bar_Layout(self, parent)
 	local textures = bar.myTextures or {barTexture}
 	for i = 1, barCount do
 		local setup = self.bars[i]
-		local f = CreateFrame("Frame", nil, bar)
+		bar.myFrames = bar.myFrames or {}
+		local f = bar.myFrames[i]
+		if not f then
+			f = CreateFrame("Frame", nil, bar)
+			bar.myFrames[i] = f
+		end
 		f:SetFrameLevel(bar:GetFrameLevel() + i)
 		f:SetAllPoints()
 		local texture = textures[i + 1] or f:CreateTexture()

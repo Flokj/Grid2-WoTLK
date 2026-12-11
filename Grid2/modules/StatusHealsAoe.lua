@@ -53,14 +53,14 @@ local function TimerEvent()
 end
 
 local function CombatLogEventReal(...)
-	local spellName = select(11,...)
+	local spellName = select(10,...)
 	local statuses = spells[spellName]
 	if statuses then
 		for status in pairs(statuses) do
 			if status.events[ select(2,...) ] then
 				local mine = status.mine
-				if mine == nil or mine == (select(4,...)==playerGUID) then
-					local unit = roster_units[ select(7,...) ]
+				if mine == nil or mine == (select(3,...)==playerGUID) then
+					local unit = roster_units[ select(6,...) ]
 					if unit then
 						local prev = status.heal_cache[unit]
 						status.heal_cache[unit] = spellName

@@ -7,7 +7,8 @@ local fmt = string.format
 local UnitHealthMax = UnitHealthMax
 
 local UnitGetTotalAbsorbs = function(unit)
-	return SA.UnitTotal(UnitGUID(unit))
+	local guid = UnitGUID(unit)
+	return guid and SA.UnitTotal(guid)
 end
 
 -- Shields
@@ -146,7 +147,7 @@ end
 function Overflow:UpdateUnit(event, unit)
 	local v = UnitHealth(unit) + (UnitGetTotalAbsorbs(unit) or 0)
 	local m = UnitHealthMax(unit)
-	overflow_cache[unit] = v > m and (v - m) / m or nil
+	overflow_cache[unit] = m > 0 and v > m and (v - m) / m or nil
 	if event ~= "Grid_UnitUpdated" then
 		self:UpdateIndicators(unit)
 	end

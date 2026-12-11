@@ -95,7 +95,8 @@ end
 --Fired when someone can use a soulstone or ankh.
 function Resurrection:ResComm_CanRes(event, name, typeToken, typeString)
 	local unit = Grid2:GetUnitByFullName(name)
-	res_cache[name] = typeString
+	if not unit then return end
+	res_cache[unit] = typeString
 	self:UpdateIndicators(unit)
 end
 
@@ -115,6 +116,16 @@ function Resurrection:ResComm_ResExpired(event, name)
 end
 
 function Resurrection:OnDisable()
+	self:UnregisterEvent("UNIT_HEALTH")
+	LRC.UnregisterCallback(self, "ResComm_ResStart")
+	LRC.UnregisterCallback(self, "ResComm_ResEnd")
+	LRC.UnregisterCallback(self, "ResComm_CanRes")
+	LRC.UnregisterCallback(self, "ResComm_Ressed")
+	LRC.UnregisterCallback(self, "ResComm_ResExpired")
+	if timer then
+		Grid2:CancelTimer(timer, true)
+		timer = nil
+	end
 	wipe(res_cache)
 end
 

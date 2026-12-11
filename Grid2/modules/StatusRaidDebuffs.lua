@@ -43,6 +43,7 @@ function Grid2:GetMapNameByID(id)
 end
 
 frame:SetScript("OnEvent", function(self, event, unit)
+	if not Grid2.roster_guids[unit] then return end
 	local index = 1
 	while true do
 		local name, _, te, co, ty, du, ex, _, _, _, id = UnitDebuff(unit, index)
@@ -83,6 +84,9 @@ function GSRD:UpdateZoneSpells(event)
 end
 
 function GSRD:GetCurrentZone()
+	if curzone and WorldMapFrame and WorldMapFrame:IsShown() then
+		return curzone
+	end
 	local current_zone_on_worldmap = GetCurrentMapAreaID() - 1
 	SetMapToCurrentZone()
 	local zone = GetCurrentMapAreaID() - 1

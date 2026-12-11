@@ -698,6 +698,7 @@ function Grid2Layout:SetupDetachedHeader(header)
 			frameDrag:SetScript("OnMouseDown", self.StartMoveHeader)
 			header.frameBack, header.frameDrag = frameBack, frameDrag
 		elseif frameBack then
+			header:SetScript("OnSizeChanged", nil)
 			frameBack:Hide()
 			frameBack:ClearAllPoints()
 			if frameDrag then
@@ -726,6 +727,9 @@ function Grid2Layout:SetupDetachedHeader(header)
 		frameDrag:SetFrameLevel(headerLevel + 5)
 		frameDrag:Show()
 		self.layoutHasDetached = true
+		header:SetScript("OnSizeChanged", function(h)
+			Grid2Layout:UpdateDetachedVisibility(h)
+		end)
 		self:UpdateDetachedVisibility(header)
 	end
 end

@@ -25,7 +25,7 @@ end
 
 function Offline:UpdateAllUnits(event)
 	if timer then return end
-	Grid2:ScheduleTimer(Scan, frequency)
+	timer = Grid2:ScheduleTimer(Scan, frequency)
 end
 
 function Offline:Grid_UnitUpdated(_, unit)

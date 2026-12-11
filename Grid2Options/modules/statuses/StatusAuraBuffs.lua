@@ -5,7 +5,7 @@ function Grid2Options:MakeStatusBuffsStrictOptions(status, options, optionParams
 		type = "toggle",
 		name = L["Show when all buffs are active"],
 		desc = L["Display the status only when all buffs are active."],
-		width = 1.5,
+		width = "1.5",
 		order = 4.7,
 		get = function () return status.dbx.strictFilter end,
 		set = function (_, v)

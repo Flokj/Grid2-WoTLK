@@ -485,7 +485,7 @@ function Grid2Options:MakeStatusAuraListOptions(status, options, optionParams)
 	options.auraListAdd = {
 		type = "input", dialogControl = (status.dbx.type=='buffs') and "EditBoxGrid2Buffs" or "EditBoxGrid2Debuffs",
 		order = 500,
-		width = 1.75,
+		width = "1.75",
 		name = L["Name or SpellId"],
 		desc = L["Type a name or spell identifier to add to the list below."],
 		get = function() end,
@@ -500,7 +500,7 @@ function Grid2Options:MakeStatusAuraListOptions(status, options, optionParams)
 	}
 	options.auraListUseSpellId = {
 		type = "toggle",
-		width = 0.75,
+		width = "0.75",
 		name = L["Track by SpellId"],
 		desc = L["If available use the spell identifier instead of the spell name to detect the auras."],
 		order = 510,

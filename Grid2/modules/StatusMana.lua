@@ -66,7 +66,8 @@ function Mana:IsActive(unit)
 end
 
 function Mana:GetPercent(unit)
-	return UnitMana(unit) / UnitManaMax(unit)
+	local max = UnitManaMax(unit)
+	return max > 0 and UnitMana(unit) / max or 0
 end
 
 function Mana:GetText(unit)
@@ -183,7 +184,8 @@ function Power:IsActive(unit)
 end
 
 function Power:GetPercent(unit)
-	return UnitPower(unit) / UnitPowerMax(unit)
+	local max = UnitPowerMax(unit)
+	return max > 0 and UnitPower(unit) / max or 0
 end
 
 function Power:GetText(unit)

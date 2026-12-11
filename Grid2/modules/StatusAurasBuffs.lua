@@ -55,7 +55,7 @@ end
 
 -- buffs group status
 local function status_GetIcons(self, unit, max)
-	local i, j, spells, filter, name, caster, _ = 1, 1, self.spells, self.isMine
+	local i, j, spells, filter, name, caster, _, sid = 1, 1, self.spells, self.isMine
 	repeat
 		name, _, textures[j], counts[j], _, durations[j], expirations[j], caster, _, _, sid = UnitAura(unit, i)
 		if not name then break end
@@ -95,7 +95,7 @@ local function status_Create(baseKey, dbx)
 	if dbx.spellName then dbx.spellName = nil end -- fix possible wrong data in old database
 	status.OnUpdate = status_Update
 	if Grid2.classicDurations then UnitAura = LibStub("LibClassicDurations").UnitAuraDirect end
-	return Grid2.CreateStatusAura( status, basekey, dbx, 'buff', statusTypes )
+	return Grid2.CreateStatusAura( status, baseKey, dbx, 'buff', statusTypes )
 end
 
 -- special buffs Blizzard status

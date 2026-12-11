@@ -692,3 +692,29 @@ do
 
 	Grid2.StatusBarPrototype = StatusBarPrototype
 end
+-- 3.3.5 has no IsPlayerSpell/GetSpecialization: dispel capabilities are fixed per class
+do
+	local dispel = {}
+	local _, class = UnitClass("player")
+
+	Grid2.debuffPlayerDispelTypes = dispel
+	Grid2.UpdatePlayerDispelTypes = function()
+		for k in pairs(dispel) do
+			dispel[k] = nil
+		end
+		if class == "PRIEST" then
+			dispel.Magic = true
+		elseif class == "PALADIN" then
+			dispel.Magic, dispel.Disease, dispel.Poison = true, true, true
+		elseif class == "SHAMAN" then
+			dispel.Magic, dispel.Curse, dispel.Disease, dispel.Poison = true, true, true, true
+		elseif class == "DRUID" then
+			dispel.Curse, dispel.Poison = true, true
+		elseif class == "MAGE" then
+			dispel.Curse = true
+		elseif class == "WARLOCK" then
+			dispel.Magic = true
+		end
+	end
+	Grid2.UpdatePlayerDispelTypes()
+end

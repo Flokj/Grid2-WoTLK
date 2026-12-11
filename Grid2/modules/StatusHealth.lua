@@ -348,7 +348,7 @@ function FeignDeath:GetText(unit)
 	return feignText
 end
 
-function Death:GetPercent(unit)
+function FeignDeath:GetPercent(unit)
 	return self.dbx.color1.a, feignText
 end
 
@@ -420,13 +420,14 @@ do
 
 	function Heals:UpdateDB()
 		HEALCOMM_MINIMUM = (self.dbx.minimum or 0) > 1 and self.dbx.minimum or 0
-		HEALCOMM_TIMEFRAME = (self.dbx.timeFrame > 0) and self.dbx.timeFrame or nil
+		HEALCOMM_TIMEFRAME = ((self.dbx.timeFrame or 0) > 0) and self.dbx.timeFrame or nil
 		get_active_heal_amount = self.dbx.includePlayerHeals and get_active_heal_amount_with_user or get_active_heal_amount_without_user
+		local flags = self.dbx.flags or {}
 		HEALCOMM_FLAGS = bit.bor(
-			self.dbx.flags.direct and HealComm.DIRECT_HEALS or 0,
-			self.dbx.flags.channel and HealComm.CHANNEL_HEALS or 0,
-			self.dbx.flags.hot and HealComm.HOT_HEALS or 0,
-			self.dbx.flags.hot and HealComm.BOMB_HEALS or 0
+			flags.direct and HealComm.DIRECT_HEALS or 0,
+			flags.channel and HealComm.CHANNEL_HEALS or 0,
+			flags.hot and HealComm.HOT_HEALS or 0,
+			flags.hot and HealComm.BOMB_HEALS or 0
 		)
 	end
 

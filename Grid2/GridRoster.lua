@@ -173,6 +173,7 @@ do
 	local units_updated = {}
 
 	function Grid2:UNIT_NAME_UPDATE(_, unit)
+		if not roster_guids[unit] then return end
 		local name, realm = UnitName(unit)
 		local guid = UnitGUID(unit)
 
@@ -196,6 +197,7 @@ do
 
 	function Grid2:UNIT_PET(_, owner)
 		local unit = pet_of_unit[owner]
+		if not unit then return end
 		if UnitExists(unit) then
 			local name, realm = UnitName(unit)
 			local guid = UnitGUID(unit)
@@ -222,7 +224,9 @@ do
 						roster_units[oldGuid] = nil
 					end
 				end
-				roster_units[guid] = unit
+				if guid then
+					roster_units[guid] = unit
+				end
 				updated = true
 			end
 			if updated then
@@ -272,7 +276,9 @@ do
 		roster_names[unit] = name
 		roster_realms[unit] = realm
 		roster_guids[unit] = guid
-		roster_units[guid] = unit
+		if guid then
+			roster_units[guid] = unit
+		end
 
 		if (oldGuid and guid ~= oldGuid) then
 			local oldUnit = roster_units[oldGuid]
@@ -344,3 +350,4 @@ end
 Grid2.party_units = party_units
 Grid2.raid_units = raid_units
 Grid2.roster_units = roster_units
+Grid2.roster_guids = roster_guids

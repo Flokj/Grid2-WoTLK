@@ -297,7 +297,6 @@ do
 			end,
 			disabled = function() return not dbx.load or dbx.load.disabled or dbx.load[key]==nil end,
 			values = values,
-			sorting = sorting,
 		}
 		options[key..'3'] = {
 			type = "description",
