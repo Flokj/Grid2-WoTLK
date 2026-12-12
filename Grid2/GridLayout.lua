@@ -533,11 +533,8 @@ function Grid2Layout:CancelQueuedSize()
 end
 
 function Grid2Layout:UpdateSize()
-	if InCombatLockdown() then
-		self.updateSizeQueued = true
-		return
-	end
-	self.updateSizeQueued = nil
+	local inCombat = InCombatLockdown()  -- bcc also resizes in combat; plain frame only
+	self.updateSizeQueued = inCombat or nil
 
 	local p = self.db.profile
 	local curWidth, curHeight, maxWidth, maxHeight = 0, 0, 0, 0
@@ -734,6 +731,28 @@ function Grid2Layout:SetupDetachedHeader(header)
 	end
 end
 
+local function HeaderHasVisibleChild(header)
+	local name = header.GetName and header:GetName()
+	local button = header[1] or (header.GetAttribute and header:GetAttribute("child1"))
+		or (name and _G[name .. "UnitButton1"])
+	if button and button:IsVisible() then
+		return true
+	end
+	if not name then
+		return false
+	end
+	for i = 1, 40 do
+		local child = _G[name .. "UnitButton" .. i]
+		if not child then
+			return false
+		end
+		if child:IsVisible() then
+			return true
+		end
+	end
+	return false
+end
+
 -- show/hide the backdrop of a detached group and arm/disarm its drag handle
 function Grid2Layout:UpdateDetachedVisibility(header)
 	local frameBack, frameDrag = header.frameBack, header.frameDrag
@@ -743,21 +762,19 @@ function Grid2Layout:UpdateDetachedVisibility(header)
 		frameDrag:EnableMouse(not p.FrameLock)
 	end
 	if p.FrameLock then
-		-- locked: the group looks like part of the grid, the handle mirrors its first button
-		local button = header:GetAttribute("child1") or _G[header:GetName() .. "UnitButton1"]
+		-- locked: the group looks like part of the grid, the handle mirrors its buttons
 		-- 3.3.5 has no Frame:SetShown
-		if button and button:IsVisible() then
+		if HeaderHasVisibleChild(header) then
 			frameBack:Show()
 		else
 			frameBack:Hide()
 		end
-		frameBack:SetBackdropBorderColor(p.BorderR, p.BorderG, p.BorderB, p.BorderA)
 	else
 		-- unlocked (config mode): always visible so the group can be grabbed anywhere;
 		-- the border keeps the profile colors, same as the main window (bcc parity)
 		frameBack:Show()
-		frameBack:SetBackdropBorderColor(p.BorderR, p.BorderG, p.BorderB, p.BorderA)
 	end
+	frameBack:SetBackdropBorderColor(p.BorderR, p.BorderG, p.BorderB, p.BorderA)
 end
 
 -- true = detached headers; false|nil = non detached headers

@@ -39,13 +39,15 @@ Grid2Options.typeCategories = {}
 
 -- Grid2Options:GetStatusSetupFunc()
 function Grid2Options:GetStatusSetupFunc(status)
-	local key = status.dbx.type
+	local dbx = status.dbx
+	local key = dbx and dbx.type
 	return self.typeMakeOptions[key] or self.MakeStatusStandardOptions, self.optionParams[key]
 end
 
 -- Grid2Options:GetStatusCategory()
 function Grid2Options:GetStatusCategory(status)
-	return self.typeCategories[status.dbx.type] or "misc"
+	local dbx = status.dbx
+	return (dbx and self.typeCategories[dbx.type]) or "misc"
 end
 
 -- Insert status category options into AceConfigTable: ex: "Health&Healths"

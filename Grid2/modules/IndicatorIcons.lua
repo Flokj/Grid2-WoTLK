@@ -97,10 +97,7 @@ end
 local updates, updateFrame = {}
 local EnableDelayedUpdates
 EnableDelayedUpdates = function()
-	-- 3.3.5 backport: parent explicitly to UIParent. Grid2LayoutFrame may not
-	-- exist yet when the first icons indicator is set up at login, leaving the
-	-- driver parentless and its OnUpdate never firing (icons stay hidden).
-	updateFrame = CreateFrame("Frame", nil, UIParent)
+	updateFrame = CreateFrame("Frame", nil, Grid2LayoutFrame)
 	updateFrame:Hide()
 	updateFrame:SetScript("OnUpdate", function()
 		for f in next, updates do

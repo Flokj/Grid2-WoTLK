@@ -224,9 +224,9 @@ do
 	local function GetCategoryAvailableValues(indicator, catKey)
 		local values = {}
 		for statusKey, status in Grid2:IterateStatuses() do
-			if Grid2Options:GetStatusCategory(status) == catKey
-				and Grid2Options:IsCompatiblePair(indicator, status)
-				and status.name ~= "test" and not status.suspended then
+			if status.name ~= "test" and not status.suspended
+				and Grid2Options:GetStatusCategory(status) == catKey
+				and Grid2Options:IsCompatiblePair(indicator, status) then
 				values[statusKey] = Grid2Options.LocalizeStatus(status)
 			end
 		end

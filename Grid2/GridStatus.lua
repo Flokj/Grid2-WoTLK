@@ -138,7 +138,7 @@ function Grid2:RegisterStatus(status, types, baseKey, dbx)
 			t[#t + 1] = status
 		end
 	end
-	status.dbx = dbx
+	status.dbx = dbx or status.dbx or {}
 	if status.RegisterLoad then status:RegisterLoad() end -- GridStatusLoad.lua
 end
 
