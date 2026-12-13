@@ -533,9 +533,6 @@ function Grid2Layout:CancelQueuedSize()
 end
 
 function Grid2Layout:UpdateSize()
-	local inCombat = InCombatLockdown()  -- bcc also resizes in combat; plain frame only
-	self.updateSizeQueued = inCombat or nil
-
 	local p = self.db.profile
 	local curWidth, curHeight, maxWidth, maxHeight = 0, 0, 0, 0
 	local Padding, Spacing = p.Padding, p.Spacing * 2
@@ -566,6 +563,13 @@ function Grid2Layout:UpdateSize()
 
 	local x = p.horizontal and maxWidth + Spacing or curWidth + Spacing - Padding
 	local y = p.horizontal and curHeight + Spacing - Padding or maxHeight + Spacing
+
+	-- resizing the layout frame in combat is blocked (it holds secure headers)
+	if InCombatLockdown() then
+		self.updateSizeQueued = true
+		return
+	end
+	self.updateSizeQueued = nil
 
 	self.frame:SetWidth(x)
 	self.frame:SetHeight(y)
