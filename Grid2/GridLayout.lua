@@ -323,6 +323,12 @@ function Grid2Layout:CreateFrame()
 	f:SetScript("OnMouseDown", function(_, button) self:StartMoveFrame(button) end)
 	f:SetFrameStrata(p.FrameStrata or "MEDIUM")
 	f:SetFrameLevel(0)
+	-- separate backdrop frame: bcc resizes this one in combat, the secure frame cannot be
+	local frameBack = CreateFrame("Frame", "Grid2LayoutFrameBack", f)
+	frameBack:SetPoint("TOPLEFT", f, "TOPLEFT")
+	frameBack:SetFrameLevel(0)
+	frameBack:EnableMouse(false)
+	f.frameBack = frameBack
 	-- drag handle: covers the unit buttons so the window can be grabbed anywhere while
 	-- unlocked, same as detached groups. Mouse is toggled by SetFrameLock/FrameLock.
 	local drag = CreateFrame("Frame", nil, f)
@@ -564,6 +570,19 @@ function Grid2Layout:UpdateSize()
 	local x = p.horizontal and maxWidth + Spacing or curWidth + Spacing - Padding
 	local y = p.horizontal and curHeight + Spacing - Padding or maxHeight + Spacing
 
+	-- the backdrop is a plain child frame, so it follows the live group sizes even
+	-- in combat, where the secure layout frame itself cannot be resized
+	local frameBack = self.frame.frameBack
+	if frameBack then
+		-- 3.3.5 has no Frame:SetShown
+		if x > 1 and y > 1 then
+			frameBack:Show()
+		else
+			frameBack:Hide()
+		end
+		frameBack:SetSize(x, y)
+	end
+
 	-- resizing the layout frame in combat is blocked (it holds secure headers)
 	if InCombatLockdown() then
 		self.updateSizeQueued = true
@@ -588,7 +607,7 @@ function Grid2Layout:UpdateTextures()
 		p.BackgroundTileSize or 16,
 		4
 	)
-	Grid2:SetFrameBackdrop(f, self.frameBackdrop)
+	Grid2:SetFrameBackdrop(f.frameBack or f, self.frameBackdrop)
 	for _, header in self:IterateHeaders(true) do -- detached groups
 		if header.frameBack then
 			Grid2:SetFrameBackdrop(header.frameBack, self.frameBackdrop)
@@ -598,8 +617,9 @@ end
 
 function Grid2Layout:UpdateColor()
 	local settings = self.db.profile
-	self.frame:SetBackdropBorderColor(settings.BorderR, settings.BorderG, settings.BorderB, settings.BorderA)
-	self.frame:SetBackdropColor(settings.BackgroundR, settings.BackgroundG, settings.BackgroundB, settings.BackgroundA)
+	local backdrop = self.frame.frameBack or self.frame
+	backdrop:SetBackdropBorderColor(settings.BorderR, settings.BorderG, settings.BorderB, settings.BorderA)
+	backdrop:SetBackdropColor(settings.BackgroundR, settings.BackgroundG, settings.BackgroundB, settings.BackgroundA)
 	for _, header in self:IterateHeaders(true) do -- detached groups
 		local frameBack = header.frameBack
 		if frameBack then
