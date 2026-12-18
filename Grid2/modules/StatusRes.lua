@@ -6,13 +6,14 @@ Resurrection.GetBorder = Grid2.statusLibrary.GetBorder
 
 local LRC = LibStub:GetLibrary("LibResComm-1.0")
 
-local next, GetTime, UnitExists = next, GetTime, UnitExists
+local next, UnitExists = next, UnitExists
 local o_UnitIsDeadOrGhost = UnitIsDeadOrGhost
 
-local res_cache, res_time, timer = {}, {}, nil
+local res_cache, timer = {}, nil
 
 local function UnitIsDeadOrGhost(unit)
-	return o_UnitIsDeadOrGhost(unit) == 1
+	local dead = o_UnitIsDeadOrGhost(unit)
+	return dead == 1 or dead == true
 end
 
 function Resurrection:Timer()
@@ -20,34 +21,6 @@ function Resurrection:Timer()
 		if not (UnitExists(unit) and UnitIsDeadOrGhost(unit)) then
 			res_cache[unit] = nil
 			self:UpdateIndicators(unit)
-		end
-	end
-	if not next(res_cache) then
-		Grid2:CancelTimer(timer, true)
-		timer = nil
-	end
-end
-
-function Resurrection.CheckResTimers(self)
-	local t, n = GetTime(), 0
-	for unit, val in pairs(res_cache) do
-		if val == 0 then
-			n = n + 1
-			if res_time[unit] < t then
-				res_cache[unit] = nil
-				self:UpdateIndicators(unit)
-				n = n - 1
-			end
-		end
-	end
-	if n == 0 then
-		if timer then
-			Grid2:CancelTimer(timer, true)
-			timer = nil
-		end
-	else
-		if not timer then
-			timer = Grid2:ScheduleTimer(Resurrection.CheckResTimers, 0.25, Resurrection)
 		end
 	end
 end
@@ -67,6 +40,9 @@ function Resurrection:OnEnable()
 	LRC.RegisterCallback(self, "ResComm_CanRes")
 	LRC.RegisterCallback(self, "ResComm_Ressed")
 	LRC.RegisterCallback(self, "ResComm_ResExpired")
+	if not timer then
+		timer = Grid2:ScheduleRepeatingTimer(function() Resurrection:Timer() end, 0.5)
+	end
 end
 
 function Resurrection:ResComm_ResStart(event, resser, endTime, target)
@@ -111,6 +87,7 @@ end
 --Fired when the accept resurrection box dissapears/is declined.
 function Resurrection:ResComm_ResExpired(event, name)
 	local unit = Grid2:GetUnitByFullName(name)
+	if not unit then return end
 	res_cache[unit] = nil
 	self:UpdateIndicators(unit)
 end
